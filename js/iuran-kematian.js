@@ -33,8 +33,8 @@ function cekLunas(obj) {
 function bangunDataTabel(res) {
   const iuranDocs = Array.isArray(res?.data) ? res.data : [];
   const almDocs = Array.isArray(res?.almarhum) ? res.almarhum : [];
-  const wargaDocs = Array.isArray(res?.warga) ? res.warga : [];
 
+  // 1. Kumpulkan daftar nama almarhum dari koleksi almarhum
   const almMap = new Map();
   for (const a of almDocs) {
     const namaAlm = getTeks(a, ["nama", "namaAlmarhum", "almarhum", "alm", "namaWarga"], "").toUpperCase();
@@ -48,34 +48,25 @@ function bangunDataTabel(res) {
     });
   }
 
+  // 2. Bangun daftar warga dan status per almarhum HANYA dari koleksi iuran_kematian
   const wargaMap = new Map();
-  for (const w of wargaDocs) {
-    const namaWarga = getTeks(w, ["nama", "namaWarga", "namaKepalaKeluarga", "kepalaKeluarga"], "").toUpperCase();
-    if (!namaWarga) continue;
-    const key = normKey(namaWarga);
-    if (!wargaMap.has(key)) {
-      wargaMap.set(key, {
-        key,
-        nama: namaWarga,
-        statusPerAlm: {}
-      });
-    }
-  }
 
   for (const d of iuranDocs) {
     const namaWarga = getTeks(
       d,
-      ["namaWarga", "nama", "namaKepalaKeluarga", "kepalaKeluarga", "warga"],
+      ["namawarga", "namaWarga", "nama_warga", "nama", "namaKepalaKeluarga", "kepalaKeluarga"],
       ""
     ).toUpperCase();
+
+    if (!namaWarga) continue;
 
     const almField = getTeks(
       d,
-      ["namaAlmarhum", "almarhum", "alm", "atasNamaAlmarhum", "untukAlmarhum"],
+      ["namaAlmarhum", "namaalmarhum", "almarhum", "alm", "atasNamaAlmarhum", "untukAlmarhum"],
       ""
     ).toUpperCase();
 
-    const almIdField = getTeks(d, ["idAlmarhum", "almarhumId", "almId"], "");
+    const almIdField = getTeks(d, ["idAlmarhum", "idalmarhum", "almarhumId", "almId"], "");
 
     let cocokAlmKey = "";
     if (almField) {
@@ -93,7 +84,6 @@ function bangunDataTabel(res) {
       }
     }
 
-    if (!namaWarga) continue;
     const wKey = normKey(namaWarga);
     if (!wargaMap.has(wKey)) {
       wargaMap.set(wKey, {
