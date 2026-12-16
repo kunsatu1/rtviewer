@@ -8,7 +8,6 @@ async function muatKlontang() {
     const res = await ambilModul("klontang");
     const raw = Array.isArray(res.data) ? res.data : [];
 
-    
     const items = raw.map((d) => {
       const masuk = Number(d.masuk || 0);
       return {
@@ -23,7 +22,7 @@ async function muatKlontang() {
 
     const terakhir = items[0];
     ringkasanEl.textContent = terakhir
-      ? `Masuk Terakhir: ${terakhir.tanggal} (${formatRupiah(terakhir.masuk))}`
+      ? `Masuk Terakhir: ${terakhir.tanggal} (${formatRupiah(terakhir.masuk)})`
       : "Belum ada data klontang.";
 
     if (items.length === 0) {
