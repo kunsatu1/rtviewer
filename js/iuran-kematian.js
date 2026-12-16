@@ -180,8 +180,15 @@ function renderTabel() {
 
 async function muatIuran() {
   const tbodyEl = document.getElementById("tbody-iuran");
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+
   try {
-    const res = await fetch(`${WORKER_URL}?modul=iuran_kematian`);
+    const res = await fetch(`${WORKER_URL}?modul=iuran_kematian`, {
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }
@@ -192,8 +199,12 @@ async function muatIuran() {
     bangunDataTabel(json || {});
     renderTabel();
   } catch (e) {
+    clearTimeout(timer);
+    const pesan = e && e.name === "AbortError"
+      ? "Waktu habis memuat data dari Worker."
+      : (e && e.message ? e.message : "Cek koneksi atau Worker.");
     if (tbodyEl) {
-      tbodyEl.innerHTML = `<tr><td>Gagal memuat data iuran kematian: ${e && e.message ? e.message : "cek koneksi/worker"}</td></tr>`;
+      tbodyEl.innerHTML = `<tr><td>Gagal memuat data iuran kematian: ${pesan}</td></tr>`;
     }
   }
 }
