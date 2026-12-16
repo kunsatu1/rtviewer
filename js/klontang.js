@@ -8,10 +8,9 @@ async function muatKlontang() {
     const res = await ambilModul("klontang");
     const raw = Array.isArray(res.data) ? res.data : [];
 
-    let totalMasuk = 0;
+    
     const items = raw.map((d) => {
       const masuk = Number(d.masuk || 0);
-      totalMasuk += masuk;
       return {
         tanggal: d.tanggal || "-",
         keterangan: d.keterangan || "Setoran Klontang",
