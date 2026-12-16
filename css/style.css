@@ -176,3 +176,73 @@ select {
   margin-bottom: 12px;
   background: #ffffff;
 }
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 420px;
+  font-size: 13px;
+}
+
+.matrix-table th {
+  background: #3f51b5;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 12px 10px;
+  text-align: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+  white-space: nowrap;
+}
+
+.matrix-table th:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.matrix-table td {
+  padding: 12px 10px;
+  border-top: 1px solid #e5e7eb;
+  border-right: 1px solid #f1f5f9;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.matrix-table td:first-child {
+  text-align: left;
+  font-weight: 600;
+  position: sticky;
+  left: 0;
+  background: #ffffff;
+  z-index: 1;
+}
+
+.cell-lunas {
+  color: #15803d;
+  font-weight: 800;
+}
+
+.cell-belum {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.bottom-summary {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #eef2ff;
+  color: #3730a3;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
