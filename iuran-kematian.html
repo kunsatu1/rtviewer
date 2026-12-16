@@ -9,21 +9,32 @@
 <body>
   <div class="container">
     <div class="header-bar">
-      <h1>Modul Iuran Kematian</h1>
+      <h1>Iuran Kematian</h1>
       <span class="badge-viewer">Viewer (Baca Saja)</span>
     </div>
 
     <a class="btn-back" href="index.html">&larr; Kembali ke Menu Utama</a>
 
     <div class="card">
-      <input id="cari-iuran" type="search" placeholder="Cari nama warga / kepala keluarga / keterangan..." />
+      <input id="cari-iuran" type="search" placeholder="Cari nama warga atau nama almarhum..." />
       <select id="filter-status">
-        <option value="ALL">Semua Status</option>
-        <option value="LUNAS">Sudah Bayar / Lunas</option>
-        <option value="BELUM">Belum Bayar</option>
+        <option value="ALL">Semua Warga</option>
+        <option value="ADA_LUNAS">Ada Lunas</option>
+        <option value="BELUM_SEMUA">Belum Ada Lunas (-)</option>
       </select>
-      <div class="summary-banner" id="ringkasan-iuran">Memuat...</div>
-      <div id="list-iuran">Memuat data iuran kematian...</div>
+
+      <div class="table-wrap">
+        <table class="matrix-table">
+          <thead id="thead-iuran">
+            <tr><th>Nama Warga</th></tr>
+          </thead>
+          <tbody id="tbody-iuran">
+            <tr><td>Memuat data iuran kematian...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bottom-summary" id="ringkasan-bawah">Total: 0 | Lunas: 0 | Belum: 0</div>
     </div>
   </div>
 
