@@ -23,7 +23,7 @@ async function muatKlontang() {
 
     const terakhir = items[0];
     ringkasanEl.textContent = terakhir
-      ? `Masuk Terakhir: ${terakhir.tanggal} (${formatRupiah(terakhir.masuk)}`
+      ? `Masuk Terakhir: ${terakhir.tanggal} (${formatRupiah(terakhir.masuk))}`
       : "Belum ada data klontang.";
 
     if (items.length === 0) {
