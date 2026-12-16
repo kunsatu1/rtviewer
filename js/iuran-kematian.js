@@ -1,9 +1,19 @@
-import { ambilModul, ambilTeks } from "./api.js";
+const WORKER_URL = "https://rtviewer.kunsatu1.workers.dev";
 
 let daftarAlmarhum = [];
 let barisWarga = [];
 
-function normalisasiKey(str) {
+function getTeks(obj, keys, fallback = "") {
+  if (!obj || typeof obj !== "object") return fallback;
+  for (const k of keys) {
+    if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+      return String(obj[k]).trim();
+    }
+  }
+  return fallback;
+}
+
+function normKey(str) {
   return String(str || "")
     .trim()
     .toUpperCase()
@@ -11,27 +21,26 @@ function normalisasiKey(str) {
 }
 
 function cekLunas(obj) {
-  if (!obj) return false;
+  if (!obj || typeof obj !== "object") return false;
   if (obj.lunas === true || obj.sudahBayar === true || obj.statusBayar === true) return true;
-  const st = ambilTeks(obj, ["status", "statusBayar", "keteranganStatus", "bayar"], "").toUpperCase();
+  const st = getTeks(obj, ["status", "statusBayar", "keteranganStatus", "bayar"], "").toUpperCase();
   if (st.includes("LUNAS") || st.includes("SUDAH") || st === "TRUE" || st === "1") return true;
   if (st.includes("BELUM") || st === "FALSE" || st === "0") return false;
-  const nom = Number(obj.nominal ?? obj.jumlah ?? obj.iuran ?? obj.masuk ?? 0);
-  return nom > 0;
+  const nom = Number(String(obj.nominal ?? obj.jumlah ?? obj.iuran ?? obj.masuk ?? 0).replace(/[^0-9.-]/g, ""));
+  return !Number.isNaN(nom) && nom > 0;
 }
 
 function bangunDataTabel(res) {
-  const iuranDocs = Array.isArray(res.data) ? res.data : [];
-  const almDocs = Array.isArray(res.almarhum) ? res.almarhum : [];
-  const wargaDocs = Array.isArray(res.warga) ? res.warga : [];
+  const iuranDocs = Array.isArray(res?.data) ? res.data : [];
+  const almDocs = Array.isArray(res?.almarhum) ? res.almarhum : [];
+  const wargaDocs = Array.isArray(res?.warga) ? res.warga : [];
 
-  // 1. Kumpulkan daftar nama almarhum dari koleksi almarhum
   const almMap = new Map();
   for (const a of almDocs) {
-    const namaAlm = ambilTeks(a, ["nama", "namaAlmarhum", "almarhum", "alm", "namaWarga"], "").toUpperCase();
+    const namaAlm = getTeks(a, ["nama", "namaAlmarhum", "almarhum", "alm", "namaWarga"], "").toUpperCase();
     if (!namaAlm) continue;
     const idDoc = String(a.id || "");
-    const key = normalisasiKey(namaAlm);
+    const key = normKey(namaAlm);
     almMap.set(key, {
       key,
       label: namaAlm,
@@ -39,12 +48,11 @@ function bangunDataTabel(res) {
     });
   }
 
-  // 2. Kumpulkan warga awal (dari koleksi warga jika ada, lalu diperkaya dari dokumen iuran)
   const wargaMap = new Map();
   for (const w of wargaDocs) {
-    const namaWarga = ambilTeks(w, ["nama", "namaWarga", "namaKepalaKeluarga", "kepalaKeluarga"], "").toUpperCase();
+    const namaWarga = getTeks(w, ["nama", "namaWarga", "namaKepalaKeluarga", "kepalaKeluarga"], "").toUpperCase();
     if (!namaWarga) continue;
-    const key = normalisasiKey(namaWarga);
+    const key = normKey(namaWarga);
     if (!wargaMap.has(key)) {
       wargaMap.set(key, {
         key,
@@ -54,26 +62,24 @@ function bangunDataTabel(res) {
     }
   }
 
-  // 3. Proses setiap dokumen transaksi / iuran kematian
   for (const d of iuranDocs) {
-    const namaWarga = ambilTeks(
+    const namaWarga = getTeks(
       d,
       ["namaWarga", "nama", "namaKepalaKeluarga", "kepalaKeluarga", "warga"],
       ""
     ).toUpperCase();
 
-    const almField = ambilTeks(
+    const almField = getTeks(
       d,
       ["namaAlmarhum", "almarhum", "alm", "atasNamaAlmarhum", "untukAlmarhum"],
       ""
     ).toUpperCase();
 
-    const almIdField = ambilTeks(d, ["idAlmarhum", "almarhumId", "almId"], "");
+    const almIdField = getTeks(d, ["idAlmarhum", "almarhumId", "almId"], "");
 
-    // Cari kecocokan almarhum
     let cocokAlmKey = "";
     if (almField) {
-      const k = normalisasiKey(almField);
+      const k = normKey(almField);
       if (!almMap.has(k)) {
         almMap.set(k, { key: k, label: almField, ids: new Set([k]) });
       }
@@ -88,7 +94,7 @@ function bangunDataTabel(res) {
     }
 
     if (!namaWarga) continue;
-    const wKey = normalisasiKey(namaWarga);
+    const wKey = normKey(namaWarga);
     if (!wargaMap.has(wKey)) {
       wargaMap.set(wKey, {
         key: wKey,
@@ -109,18 +115,22 @@ function bangunDataTabel(res) {
 }
 
 function renderTabel() {
-  const q = document.getElementById("cari-iuran").value.trim().toLowerCase();
-  const filterStatus = document.getElementById("filter-status").value;
+  const cariEl = document.getElementById("cari-iuran");
+  const filterEl = document.getElementById("filter-status");
   const theadEl = document.getElementById("thead-iuran");
   const tbodyEl = document.getElementById("tbody-iuran");
   const ringkasanEl = document.getElementById("ringkasan-bawah");
 
-  // Header kolom: Nama Warga + daftar nama almarhum
+  const q = cariEl ? cariEl.value.trim().toLowerCase() : "";
+  const filterStatus = filterEl ? filterEl.value : "ALL";
+
   const headerCols = [
     `<th>Nama Warga</th>`,
     ...daftarAlmarhum.map((a) => `<th>${a.label}</th>`)
   ];
-  theadEl.innerHTML = `<tr>${headerCols.join("")}</tr>`;
+  if (theadEl) {
+    theadEl.innerHTML = `<tr>${headerCols.join("")}</tr>`;
+  }
 
   const tersaring = barisWarga.filter((w) => {
     const adaLunas = daftarAlmarhum.some((a) => w.statusPerAlm[a.key] === true);
@@ -134,9 +144,11 @@ function renderTabel() {
   let lunasCount = 0;
   let belumCount = 0;
 
+  if (!tbodyEl) return;
+
   if (tersaring.length === 0) {
     tbodyEl.innerHTML = `<tr><td colspan="${daftarAlmarhum.length + 1}">Tidak ada data yang cocok.</td></tr>`;
-    ringkasanEl.textContent = `Total: 0 | Lunas: 0 | Belum: 0`;
+    if (ringkasanEl) ringkasanEl.textContent = `Total: 0 | Lunas: 0 | Belum: 0`;
     return;
   }
 
@@ -161,21 +173,32 @@ function renderTabel() {
   });
 
   const totalSel = lunasCount + belumCount;
-  ringkasanEl.textContent = `Total: ${totalSel} | Lunas: ${lunasCount} | Belum: ${belumCount}`;
+  if (ringkasanEl) {
+    ringkasanEl.textContent = `Total: ${totalSel} | Lunas: ${lunasCount} | Belum: ${belumCount}`;
+  }
 }
 
 async function muatIuran() {
   const tbodyEl = document.getElementById("tbody-iuran");
   try {
-    const res = await ambilModul("iuran_kematian");
-    bangunDataTabel(res);
+    const res = await fetch(`${WORKER_URL}?modul=iuran_kematian`);
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const json = await res.json();
+    if (json && json.error) {
+      throw new Error(json.error);
+    }
+    bangunDataTabel(json || {});
     renderTabel();
   } catch (e) {
-    tbodyEl.innerHTML = `<tr><td>Gagal memuat data iuran kematian.</td></tr>`;
+    if (tbodyEl) {
+      tbodyEl.innerHTML = `<tr><td>Gagal memuat data iuran kematian: ${e && e.message ? e.message : "cek koneksi/worker"}</td></tr>`;
+    }
   }
 }
 
-document.getElementById("cari-iuran").addEventListener("input", renderTabel);
-document.getElementById("filter-status").addEventListener("change", renderTabel);
+document.getElementById("cari-iuran")?.addEventListener("input", renderTabel);
+document.getElementById("filter-status")?.addEventListener("change", renderTabel);
 
 muatIuran();
