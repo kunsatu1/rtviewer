@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Keuangan RT (Viewer)</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="header-bar">
+      <h1>Informasi Kas &amp; Iuran RT</h1>
+      <span class="badge-viewer">Viewer (Baca Saja)</span>
+    </div>
+
+    <div class="menu-grid">
+      <a class="menu-card" href="klontang.html">
+        <div class="menu-top">
+          <span class="menu-title">Kas Klontang</span>
+          <span class="menu-arrow">Buka &rarr;</span>
+        </div>
+        <div class="menu-value" id="val-klontang">Memuat...</div>
+        <div class="menu-sub" id="sub-klontang">Setoran masuk terakhir</div>
+      </a>
+
+      <a class="menu-card" href="kas-utama.html">
+        <div class="menu-top">
+          <span class="menu-title">Kas Utama</span>
+          <span class="menu-arrow">Buka &rarr;</span>
+        </div>
+        <div class="menu-value" id="val-utama">Memuat...</div>
+        <div class="menu-sub" id="sub-utama">Saldo kas operasional RT</div>
+      </a>
+
+      <a class="menu-card" href="kas-kematian.html">
+        <div class="menu-top">
+          <span class="menu-title">Kas Kematian</span>
+          <span class="menu-arrow">Buka &rarr;</span>
+        </div>
+        <div class="menu-value" id="val-kematian">Memuat...</div>
+        <div class="menu-sub" id="sub-kematian">Saldo dana sosial kematian</div>
+      </a>
+
+      <a class="menu-card" href="iuran-kematian.html">
+        <div class="menu-top">
+          <span class="menu-title">Iuran Kematian</span>
+          <span class="menu-arrow">Buka &rarr;</span>
+        </div>
+        <div class="menu-value" id="val-iuran">Memuat...</div>
+        <div class="menu-sub" id="sub-iuran">Catatan iuran warga</div>
+      </a>
+    </div>
+  </div>
+
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>
