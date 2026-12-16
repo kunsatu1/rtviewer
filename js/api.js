@@ -1,4 +1,4 @@
-export const WORKER_URL = "https://rt-backend.rtviewer.kunsatu1.workers.dev";
+export const WORKER_URL = "https://rtviewer.kunsatu1.workers.dev";
 
 export async function ambilModul(modul = "ringkasan") {
   const url = `${WORKER_URL}?modul=${encodeURIComponent(modul)}`;
