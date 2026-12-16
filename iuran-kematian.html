@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iuran Kematian - Viewer RT</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="header-bar">
+      <h1>Modul Iuran Kematian</h1>
+      <span class="badge-viewer">Viewer (Baca Saja)</span>
+    </div>
+
+    <a class="btn-back" href="index.html">&larr; Kembali ke Menu Utama</a>
+
+    <div class="card">
+      <input id="cari-iuran" type="search" placeholder="Cari nama warga / kepala keluarga / keterangan..." />
+      <select id="filter-status">
+        <option value="ALL">Semua Status</option>
+        <option value="LUNAS">Sudah Bayar / Lunas</option>
+        <option value="BELUM">Belum Bayar</option>
+      </select>
+      <div class="summary-banner" id="ringkasan-iuran">Memuat...</div>
+      <div id="list-iuran">Memuat data iuran kematian...</div>
+    </div>
+  </div>
+
+  <script type="module" src="js/iuran-kematian.js"></script>
+</body>
+</html>
