@@ -13,17 +13,6 @@ function getTeks(obj, keys, fallback = "") {
   return fallback;
 }
 
-function getAngka(obj, keys, fallback = null) {
-  if (!obj || typeof obj !== "object") return fallback;
-  for (const k of keys) {
-    if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "") {
-      const n = Number(String(obj[k]).replace(/[^0-9.-]/g, ""));
-      if (!Number.isNaN(n)) return n;
-    }
-  }
-  return fallback;
-}
-
 function normKey(str) {
   return String(str || "")
     .trim()
@@ -31,6 +20,36 @@ function normKey(str) {
     .replace(/[^A-Z0-9\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+// Mengubah tanggalWafat ke angka timestamp (ms) agar tanggal terlama punya nilai lebih kecil
+function parseTanggalWafat(val) {
+  if (val === undefined || val === null || val === "") return null;
+
+  if (typeof val === "number" && !Number.isNaN(val)) {
+    // Jika dalam detik (10 digit), konversi ke milidetik
+    return val < 1e12 ? val * 1000 : val;
+  }
+
+  const s = String(val).trim();
+  if (!s) return null;
+
+  // Format dd-MM-yyyy atau dd/MM/yyyy (opsional jam di belakang)
+  const matchDmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+  if (matchDmy) {
+    const day = Number(matchDmy[1]);
+    const month = Number(matchDmy[2]) - 1;
+    const year = Number(matchDmy[3]);
+    const hour = Number(matchDmy[4] || 0);
+    const min = Number(matchDmy[5] || 0);
+    const sec = Number(matchDmy[6] || 0);
+    const t = new Date(year, month, day, hour, min, sec).getTime();
+    return Number.isNaN(t) ? null : t;
+  }
+
+  // Format yyyy-MM-dd atau ISO timestamp
+  const parsed = Date.parse(s);
+  return Number.isNaN(parsed) ? null : parsed;
 }
 
 function cekLunas(obj) {
@@ -103,7 +122,7 @@ function bangunDataTabel(res) {
   const idKeKeyAlm = new Map();
   let indexUrutan = 0;
 
-  // 1. Kumpulkan almarhum sesuai urutan di koleksi almarhum (atau field urutan jika ada)
+  // 1. Kumpulkan almarhum beserta tanggalWafat
   for (const a of almDocs) {
     const namaAlm = getTeks(
       a,
@@ -113,19 +132,20 @@ function bangunDataTabel(res) {
     if (!namaAlm) continue;
 
     const key = normKey(namaAlm) || namaAlm;
-    const urutanEksplisit = getAngka(a, ["urutan", "noUrut", "nomorUrut", "order", "index", "no"], null);
-    const waktuWafat = getTeks(a, ["tanggalWafat", "tglWafat", "tanggal", "tgl", "createdAt"], "");
+    const rawWafat =
+      a.tanggalWafat ?? a.tanggalwafat ?? a.tanggal_wafat ?? a.tglWafat ?? a.tglwafat ?? "";
+    const wafatMs = parseTanggalWafat(rawWafat);
 
     if (!almMap.has(key)) {
       almMap.set(key, {
         key,
         label: namaAlm,
-        urutan: urutanEksplisit !== null ? urutanEksplisit : indexUrutan,
-        punyaUrutanEksplisit: urutanEksplisit !== null,
-        waktuWafat,
+        wafatMs,
         indexAsli: indexUrutan
       });
       indexUrutan += 1;
+    } else if (wafatMs !== null && almMap.get(key).wafatMs === null) {
+      almMap.get(key).wafatMs = wafatMs;
     }
 
     if (a.id) idKeKeyAlm.set(String(a.id).trim(), key);
@@ -168,9 +188,7 @@ function bangunDataTabel(res) {
         almMap.set(k, {
           key: k,
           label: almField,
-          urutan: indexUrutan,
-          punyaUrutanEksplisit: false,
-          waktuWafat: "",
+          wafatMs: null,
           indexAsli: indexUrutan
         });
         indexUrutan += 1;
@@ -196,10 +214,14 @@ function bangunDataTabel(res) {
     }
   }
 
+  // 3. Urutkan almarhum dari tanggalWafat terlama (kecil ke besar)
   daftarAlmarhum = Array.from(almMap.values()).sort((a, b) => {
-    if (a.punyaUrutanEksplisit && b.punyaUrutanEksplisit && a.urutan !== b.urutan) {
-      return a.urutan - b.urutan;
+    if (a.wafatMs !== null && b.wafatMs !== null) {
+      if (a.wafatMs !== b.wafatMs) return a.wafatMs - b.wafatMs;
+      return a.indexAsli - b.indexAsli;
     }
+    if (a.wafatMs !== null && b.wafatMs === null) return -1;
+    if (a.wafatMs === null && b.wafatMs !== null) return 1;
     return a.indexAsli - b.indexAsli;
   });
 
