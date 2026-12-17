@@ -38,19 +38,44 @@ h1 {
   border-radius: 999px;
 }
 
+/* Tombol kembali & tombol aksi */
 .btn-back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   text-decoration: none;
-  background: #ffffff;
-  color: #0d4771;
-  border: 1px solid #cbd5e1;
+  background: linear-gradient(135deg, #2563eb, #0d4771);
+  color: #ffffff;
+  border: 1px solid #1d4ed8;
   padding: 8px 14px;
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 14px;
+  box-shadow: 0 3px 8px rgba(13, 71, 113, 0.18);
+  transition: transform 0.12s ease, opacity 0.15s ease;
 }
 
+.btn-back:hover,
+.btn-back:active {
+  transform: translateY(-1px);
+  opacity: 0.95;
+}
+
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  background: #0d4771;
+  color: #ffffff;
+}
+
+/* Grid & Card Menu Utama */
 .menu-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -65,14 +90,97 @@ h1 {
   border-radius: 12px;
   padding: 16px;
   border: 1px solid #e5e7eb;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-  transition: transform 0.12s ease, border-color 0.12s ease;
+  border-left: 5px solid #0d4771;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .menu-card:active,
 .menu-card:hover {
   transform: translateY(-2px);
   border-color: #0d4771;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+}
+
+/* Variasi warna tiap kartu modul */
+.menu-card.klontang,
+.menu-card[href*="klontang"] {
+  background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 65%);
+  border-color: #a7f3d0;
+  border-left-color: #059669;
+}
+
+.menu-card.klontang .menu-title,
+.menu-card[href*="klontang"] .menu-title {
+  color: #047857;
+}
+
+.menu-card.klontang .menu-arrow,
+.menu-card[href*="klontang"] .menu-arrow {
+  background: #d1fae5;
+  color: #065f46;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.menu-card.kas-utama,
+.menu-card[href*="kas-utama"] {
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 65%);
+  border-color: #bfdbfe;
+  border-left-color: #2563eb;
+}
+
+.menu-card.kas-utama .menu-title,
+.menu-card[href*="kas-utama"] .menu-title {
+  color: #1d4ed8;
+}
+
+.menu-card.kas-utama .menu-arrow,
+.menu-card[href*="kas-utama"] .menu-arrow {
+  background: #dbeafe;
+  color: #1e40af;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.menu-card.kas-kematian,
+.menu-card[href*="kas-kematian"] {
+  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 65%);
+  border-color: #fde68a;
+  border-left-color: #d97706;
+}
+
+.menu-card.kas-kematian .menu-title,
+.menu-card[href*="kas-kematian"] .menu-title {
+  color: #b45309;
+}
+
+.menu-card.kas-kematian .menu-arrow,
+.menu-card[href*="kas-kematian"] .menu-arrow {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.menu-card.iuran-kematian,
+.menu-card[href*="iuran-kematian"] {
+  background: linear-gradient(180deg, #eef2ff 0%, #ffffff 65%);
+  border-color: #c7d2fe;
+  border-left-color: #4f46e5;
+}
+
+.menu-card.iuran-kematian .menu-title,
+.menu-card[href*="iuran-kematian"] .menu-title {
+  color: #4338ca;
+}
+
+.menu-card.iuran-kematian .menu-arrow,
+.menu-card[href*="iuran-kematian"] .menu-arrow {
+  background: #e0e7ff;
+  color: #3730a3;
+  padding: 3px 8px;
+  border-radius: 999px;
 }
 
 .menu-top {
@@ -89,7 +197,7 @@ h1 {
 }
 
 .menu-arrow {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   color: #64748b;
 }
@@ -105,17 +213,20 @@ h1 {
   color: #6b7280;
 }
 
+/* Card Konten Modul */
 .card {
   background: #ffffff;
   border-radius: 12px;
   padding: 16px;
   margin-bottom: 14px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
 }
 
 .summary-banner {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #1e3a8a;
   border-radius: 8px;
   padding: 12px;
   margin-bottom: 14px;
@@ -176,6 +287,15 @@ select {
   margin-bottom: 12px;
   background: #ffffff;
 }
+
+input[type="search"]:focus,
+select:focus {
+  outline: none;
+  border-color: #3f51b5;
+  box-shadow: 0 0 0 3px rgba(63, 81, 181, 0.14);
+}
+
+/* Tabel Matriks Iuran Kematian */
 .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -259,4 +379,3 @@ select {
   font-weight: 700;
   font-size: 13px;
 }
-
