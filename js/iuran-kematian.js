@@ -17,38 +17,101 @@ function normKey(str) {
   return String(str || "")
     .trim()
     .toUpperCase()
-    .replace(/\s+/g, " ");
+    .replace(/[^A-Z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function cekLunas(obj) {
   if (!obj || typeof obj !== "object") return false;
-  if (obj.lunas === true || obj.sudahBayar === true || obj.statusBayar === true) return true;
-  const st = getTeks(obj, ["status", "statusBayar", "keteranganStatus", "bayar"], "").toUpperCase();
-  if (st.includes("LUNAS") || st.includes("SUDAH") || st === "TRUE" || st === "1") return true;
-  if (st.includes("BELUM") || st === "FALSE" || st === "0") return false;
-  const nom = Number(String(obj.nominal ?? obj.jumlah ?? obj.iuran ?? obj.masuk ?? 0).replace(/[^0-9.-]/g, ""));
-  return !Number.isNaN(nom) && nom > 0;
+
+  const valStatusLunas = obj.statusLunas ?? obj.statuslunas ?? obj.status_lunas;
+  if (valStatusLunas === true || String(valStatusLunas).trim().toLowerCase() === "true") {
+    return true;
+  }
+  if (valStatusLunas === false || String(valStatusLunas).trim().toLowerCase() === "false") {
+    return false;
+  }
+
+  const boolKeys = ["lunas", "sudahBayar", "sudahbayar", "isLunas", "islunas", "bayar", "statusBayar"];
+  for (const k of boolKeys) {
+    if (obj[k] === true) return true;
+  }
+
+  const st = getTeks(
+    obj,
+    ["status", "statusLunas", "statusBayar", "statusbayar", "keteranganStatus", "statusIuran"],
+    ""
+  ).toUpperCase();
+
+  if (
+    st.includes("LUNAS") ||
+    st.includes("SUDAH") ||
+    st === "BAYAR" ||
+    st === "OK" ||
+    st === "TRUE" ||
+    st === "1"
+  ) {
+    return true;
+  }
+
+  if (
+    st.includes("BELUM") ||
+    st.includes("PENDING") ||
+    st === "FALSE" ||
+    st === "0" ||
+    st === "-"
+  ) {
+    return false;
+  }
+
+  const numKeys = ["nominal", "jumlah", "iuran", "bayar", "masuk", "total", "nominalBayar"];
+  for (const k of numKeys) {
+    const val = obj[k];
+    if (typeof val === "boolean") {
+      if (val) return true;
+      continue;
+    }
+    if (val !== undefined && val !== null && val !== "") {
+      const cleaned = String(val).replace(/[^0-9.-]/g, "");
+      const num = Number(cleaned);
+      if (!Number.isNaN(num) && num > 0) {
+        return true;
+      }
+    }
+  }
+
+  return false;
 }
 
 function bangunDataTabel(res) {
   const iuranDocs = Array.isArray(res?.data) ? res.data : [];
   const almDocs = Array.isArray(res?.almarhum) ? res.almarhum : [];
 
-  // 1. Kumpulkan daftar nama almarhum dari koleksi almarhum
   const almMap = new Map();
+  const idKeKeyAlm = new Map();
+
   for (const a of almDocs) {
-    const namaAlm = getTeks(a, ["nama", "namaAlmarhum", "almarhum", "alm", "namaWarga"], "").toUpperCase();
+    const namaAlm = getTeks(
+      a,
+      ["nama", "namaAlmarhum", "namaalmarhum", "almarhum", "alm", "namaWarga"],
+      ""
+    ).toUpperCase();
     if (!namaAlm) continue;
-    const idDoc = String(a.id || "");
-    const key = normKey(namaAlm);
-    almMap.set(key, {
-      key,
-      label: namaAlm,
-      ids: new Set([idDoc, key].filter(Boolean))
-    });
+
+    const key = normKey(namaAlm) || namaAlm;
+    if (!almMap.has(key)) {
+      almMap.set(key, {
+        key,
+        label: namaAlm
+      });
+    }
+
+    if (a.id) idKeKeyAlm.set(String(a.id).trim(), key);
+    const altId = getTeks(a, ["idAlmarhum", "idalmarhum", "almarhumId", "id"], "");
+    if (altId) idKeKeyAlm.set(altId, key);
   }
 
-  // 2. Bangun daftar warga dan status per almarhum HANYA dari koleksi iuran_kematian
   const wargaMap = new Map();
 
   for (const d of iuranDocs) {
@@ -62,29 +125,32 @@ function bangunDataTabel(res) {
 
     const almField = getTeks(
       d,
-      ["namaAlmarhum", "namaalmarhum", "almarhum", "alm", "atasNamaAlmarhum", "untukAlmarhum"],
+      [
+        "namaAlmarhum",
+        "namaalmarhum",
+        "nama_almarhum",
+        "almarhum",
+        "alm",
+        "atasNamaAlmarhum",
+        "untukAlmarhum"
+      ],
       ""
     ).toUpperCase();
 
-    const almIdField = getTeks(d, ["idAlmarhum", "idalmarhum", "almarhumId", "almId"], "");
+    const almIdField = getTeks(d, ["idAlmarhum", "idalmarhum", "id_almarhum", "almarhumId", "almId"], "");
 
     let cocokAlmKey = "";
     if (almField) {
-      const k = normKey(almField);
+      const k = normKey(almField) || almField;
       if (!almMap.has(k)) {
-        almMap.set(k, { key: k, label: almField, ids: new Set([k]) });
+        almMap.set(k, { key: k, label: almField });
       }
       cocokAlmKey = k;
-    } else if (almIdField) {
-      for (const [k, info] of almMap.entries()) {
-        if (info.ids.has(almIdField)) {
-          cocokAlmKey = k;
-          break;
-        }
-      }
+    } else if (almIdField && idKeKeyAlm.has(almIdField)) {
+      cocokAlmKey = idKeKeyAlm.get(almIdField);
     }
 
-    const wKey = normKey(namaWarga);
+    const wKey = normKey(namaWarga) || namaWarga;
     if (!wargaMap.has(wKey)) {
       wargaMap.set(wKey, {
         key: wKey,
@@ -190,9 +256,12 @@ async function muatIuran() {
     renderTabel();
   } catch (e) {
     clearTimeout(timer);
-    const pesan = e && e.name === "AbortError"
-      ? "Waktu habis memuat data dari Worker."
-      : (e && e.message ? e.message : "Cek koneksi atau Worker.");
+    const pesan =
+      e && e.name === "AbortError"
+        ? "Waktu habis memuat data dari Worker."
+        : e && e.message
+        ? e.message
+        : "Cek koneksi atau Worker.";
     if (tbodyEl) {
       tbodyEl.innerHTML = `<tr><td>Gagal memuat data iuran kematian: ${pesan}</td></tr>`;
     }
