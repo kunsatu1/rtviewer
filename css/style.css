@@ -182,26 +182,33 @@ select {
   border-radius: 10px;
   border: 1px solid #e5e7eb;
   background: #ffffff;
+  -webkit-overflow-scrolling: touch;
 }
 
 .matrix-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 420px;
-  font-size: 13px;
+  table-layout: fixed;
+  font-size: 12px;
 }
 
 .matrix-table th {
   background: #3f51b5;
   color: #ffffff;
   font-weight: 700;
-  padding: 12px 10px;
+  padding: 10px 8px;
   text-align: center;
   border-right: 1px solid rgba(255, 255, 255, 0.25);
-  white-space: nowrap;
+  width: 110px;
+  max-width: 125px;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .matrix-table th:first-child {
+  width: 110px;
+  min-width: 105px;
+  max-width: 120px;
   text-align: left;
   position: sticky;
   left: 0;
@@ -209,14 +216,21 @@ select {
 }
 
 .matrix-table td {
-  padding: 12px 10px;
+  padding: 10px 8px;
   border-top: 1px solid #e5e7eb;
   border-right: 1px solid #f1f5f9;
   text-align: center;
   vertical-align: middle;
+  width: 110px;
+  max-width: 125px;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .matrix-table td:first-child {
+  width: 110px;
+  min-width: 105px;
+  max-width: 120px;
   text-align: left;
   font-weight: 600;
   position: sticky;
@@ -243,6 +257,6 @@ select {
   color: #3730a3;
   border-radius: 8px;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 13px;
 }
 
