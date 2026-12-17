@@ -13,6 +13,17 @@ function getTeks(obj, keys, fallback = "") {
   return fallback;
 }
 
+function getAngka(obj, keys, fallback = null) {
+  if (!obj || typeof obj !== "object") return fallback;
+  for (const k of keys) {
+    if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "") {
+      const n = Number(String(obj[k]).replace(/[^0-9.-]/g, ""));
+      if (!Number.isNaN(n)) return n;
+    }
+  }
+  return fallback;
+}
+
 function normKey(str) {
   return String(str || "")
     .trim()
@@ -90,7 +101,9 @@ function bangunDataTabel(res) {
 
   const almMap = new Map();
   const idKeKeyAlm = new Map();
+  let indexUrutan = 0;
 
+  // 1. Kumpulkan almarhum sesuai urutan di koleksi almarhum (atau field urutan jika ada)
   for (const a of almDocs) {
     const namaAlm = getTeks(
       a,
@@ -100,11 +113,19 @@ function bangunDataTabel(res) {
     if (!namaAlm) continue;
 
     const key = normKey(namaAlm) || namaAlm;
+    const urutanEksplisit = getAngka(a, ["urutan", "noUrut", "nomorUrut", "order", "index", "no"], null);
+    const waktuWafat = getTeks(a, ["tanggalWafat", "tglWafat", "tanggal", "tgl", "createdAt"], "");
+
     if (!almMap.has(key)) {
       almMap.set(key, {
         key,
-        label: namaAlm
+        label: namaAlm,
+        urutan: urutanEksplisit !== null ? urutanEksplisit : indexUrutan,
+        punyaUrutanEksplisit: urutanEksplisit !== null,
+        waktuWafat,
+        indexAsli: indexUrutan
       });
+      indexUrutan += 1;
     }
 
     if (a.id) idKeKeyAlm.set(String(a.id).trim(), key);
@@ -112,6 +133,7 @@ function bangunDataTabel(res) {
     if (altId) idKeKeyAlm.set(altId, key);
   }
 
+  // 2. Bangun daftar warga & status per almarhum dari koleksi iuran_kematian
   const wargaMap = new Map();
 
   for (const d of iuranDocs) {
@@ -143,7 +165,15 @@ function bangunDataTabel(res) {
     if (almField) {
       const k = normKey(almField) || almField;
       if (!almMap.has(k)) {
-        almMap.set(k, { key: k, label: almField });
+        almMap.set(k, {
+          key: k,
+          label: almField,
+          urutan: indexUrutan,
+          punyaUrutanEksplisit: false,
+          waktuWafat: "",
+          indexAsli: indexUrutan
+        });
+        indexUrutan += 1;
       }
       cocokAlmKey = k;
     } else if (almIdField && idKeKeyAlm.has(almIdField)) {
@@ -166,7 +196,13 @@ function bangunDataTabel(res) {
     }
   }
 
-  daftarAlmarhum = Array.from(almMap.values());
+  daftarAlmarhum = Array.from(almMap.values()).sort((a, b) => {
+    if (a.punyaUrutanEksplisit && b.punyaUrutanEksplisit && a.urutan !== b.urutan) {
+      return a.urutan - b.urutan;
+    }
+    return a.indexAsli - b.indexAsli;
+  });
+
   barisWarga = Array.from(wargaMap.values()).sort((a, b) => a.nama.localeCompare(b.nama, "id"));
 }
 
